@@ -116,3 +116,8 @@ footer b{color:var(--gold)}
 .owner b{font-size:13px;color:var(--gold);white-space:nowrap}
 @media(max-width:420px){.owner small{font-size:9px}.owner b{font-size:11.5px}.bar{gap:6px}}
 @media(max-width:380px){.owner small{display:none}.brand b{font-size:12.5px}.tbtn{padding:0 7px;font-size:13px}}
+body.locked nav.tabs{display:none}
+.locknote{text-align:center;padding:18px 8px 6px}
+.locknote img{border-radius:28px;display:block;margin:0 auto 12px;box-shadow:0 6px 24px rgb(0 0 0/.35)}
+.locknote h2{margin:0 0 6px}
+.locknote p{opacity:.85;margin:0 0 6px}

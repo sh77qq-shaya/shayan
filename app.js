@@ -26,6 +26,7 @@ Object.assign(T.ar, {
   need_login: "سجّل الدخول أو أنشئ حساباً جديداً لاستخدام هذه الخدمة.", pass_mismatch: "كلمتا المرور غير متطابقتين.", welcome: "أهلاً بك! تم إنشاء حسابك.",
   e_email: "البريد الإلكتروني غير صحيح.", e_inuse: "هذا البريد مسجّل مسبقاً، سجّل الدخول بدلاً من ذلك.", e_weak: "كلمة المرور ضعيفة، استخدم 6 أحرف على الأقل.",
   e_cred: "البريد أو كلمة المرور غير صحيحة.", e_many: "محاولات كثيرة، حاول بعد قليل.", e_net: "تحقق من اتصال الإنترنت.",
+  lock_h: "أهلاً بك في شايان للتسويق العقاري", lock_p: "سجّل الدخول أو أنشئ حساباً جديداً لتتصفح العقارات وتستخدم التطبيق.",
   verify: "لم يتم تأكيد بريدك بعد. افتح الرسالة التي أرسلناها لك واضغط رابط التأكيد.", resend: "إعادة إرسال رسالة التأكيد", resent: "أرسلنا رسالة التأكيد مرة أخرى.", hi: "مرحباً",
   demo_b: "مثال", demo_note: "هذا إعلان مثال لتوضيح شكل التطبيق فقط، وليس عقاراً حقيقياً معروضاً للبيع."
 });
@@ -36,6 +37,7 @@ Object.assign(T.en, {
   need_login: "Sign in or create a new account to use this service.", pass_mismatch: "Passwords do not match.", welcome: "Welcome! Your account was created.",
   e_email: "The email address is not valid.", e_inuse: "This email is already registered. Sign in instead.", e_weak: "Password is too weak, use at least 6 characters.",
   e_cred: "Wrong email or password.", e_many: "Too many attempts, try again shortly.", e_net: "Check your internet connection.",
+  lock_h: "Welcome to SHAYAN REAL ESTATE", lock_p: "Sign in or create a new account to browse properties and use the app.",
   verify: "Your email is not confirmed yet. Open the message we sent you and tap the confirmation link.", resend: "Resend confirmation email", resent: "Confirmation email sent again.", hi: "Hello",
   demo_b: "Sample", demo_note: "This is a sample listing that shows how the app looks. It is not a real property for sale."
 });
@@ -97,6 +99,9 @@ addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 const VIEWS = ["home", "add", "maint", "account", "feedback", "about", "admin"];
 function route() {
   let v = location.hash.slice(1); if (!VIEWS.includes(v)) v = "home"; if (v === "admin" && !S.admin) v = "home";
+  const locked = !S.uid; if (locked) v = "account";
+  document.body.classList.toggle("locked", locked);
+  $("#lockNote").hidden = !locked || !S.authReady;
   VIEWS.forEach(x => $("#v-" + x).classList.toggle("on", x === v));
   $$("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
   $("#hero").style.display = v === "home" ? "" : "none";

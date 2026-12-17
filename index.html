@@ -17,7 +17,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -119,6 +119,7 @@
   </section>
 
   <section class="view" id="v-account">
+    <div class="locknote" id="lockNote" hidden><img src="logo.jpg" alt="" width="120" height="120"><h2 data-i="lock_h">أهلاً بك في شايان للتسويق العقاري</h2><p data-i="lock_p">سجّل الدخول أو أنشئ حساباً جديداً لتتصفح العقارات وتستخدم التطبيق.</p></div>
     <!-- signed out -->
     <div class="auth" id="authBox">
       <div class="authtabs"><button type="button" data-at="login" class="on" data-i="login">دخول</button><button type="button" data-at="register" data-i="register">حساب جديد</button></div>
@@ -208,6 +209,6 @@
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div id="toast" role="status"></div>
 <datalist id="cities"></datalist>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>
