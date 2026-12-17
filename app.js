@@ -101,7 +101,7 @@ function route() {
   let v = location.hash.slice(1); if (!VIEWS.includes(v)) v = "home"; if (v === "admin" && !S.admin) v = "home";
   const locked = !S.uid; if (locked) v = "account";
   document.body.classList.toggle("locked", locked);
-  $("#lockNote").hidden = !locked || !S.authReady;
+  const ln = $("#lockNote"); if (ln) ln.hidden = !locked || !S.authReady;
   VIEWS.forEach(x => $("#v-" + x).classList.toggle("on", x === v));
   $$("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
   $("#hero").style.display = v === "home" ? "" : "none";
