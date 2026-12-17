@@ -5,7 +5,7 @@ import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, delet
   connectFirestoreEmulator } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { firebaseConfig, ADMIN_EMAILS } from "./config.js";
 import { T as T0 } from "./i18n.js";
-import { SHOW_DEMO, DEMO } from "./demo.js";
+import { SHOW_DEMO, DEMO } from "./demo.js?v=2";
 const DEMOS = new Map((SHOW_DEMO ? DEMO : []).map(l => [l.id, { uname: "شايان للتسويق العقاري", ...l }]));
 
 /* ---------- Firebase ---------- */
