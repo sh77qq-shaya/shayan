@@ -1,0 +1,60 @@
+rules_version = '2';
+// قواعد حماية قاعدة بيانات تطبيق شايان
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['sh77qq@gmail.com'];
+    }
+    function me() { return request.auth.uid; }
+    function active() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(me()))
+        && get(/databases/$(database)/documents/users/$(me())).data.get('banned', false) != true;
+    }
+    function small() { return request.resource.data.keys().size() < 40; }
+
+    // الملفات الشخصية: يقرأها صاحبها والمدير فقط، ولا يستطيع المستخدم إيقاف أو إلغاء إيقاف نفسه
+    match /users/{uid} {
+      allow read: if (signedIn() && me() == uid) || isAdmin();
+      allow create: if signedIn() && me() == uid && !('banned' in request.resource.data) && small();
+      allow update: if (signedIn() && me() == uid
+                        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['banned', 'email']))
+                    || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // الإعلانات: المنشور يراه الجميع، والمعلّق يراه صاحبه والمدير، والموافقة للمدير فقط
+    match /listings/{id} {
+      allow read: if resource.data.status == 'approved'
+                  || (signedIn() && resource.data.uid == me()) || isAdmin();
+      allow create: if active() && request.resource.data.uid == me()
+                    && request.resource.data.status == 'pending' && small();
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == me());
+    }
+
+    // صور الإعلانات
+    match /imgs/{id} {
+      allow read: if true;
+      allow create: if active() && request.resource.data.uid == me()
+                    && request.resource.data.data is string && request.resource.data.data.size() < 400000;
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == me());
+    }
+
+    // طلبات الصيانة: يراها صاحبها والمدير، والمدير وحده يغيّر حالتها
+    match /maint/{id} {
+      allow read: if (signedIn() && resource.data.uid == me()) || isAdmin();
+      allow create: if active() && request.resource.data.uid == me()
+                    && request.resource.data.status == 'new' && small();
+      allow update, delete: if isAdmin();
+    }
+
+    // الملاحظات والبلاغات والشكاوى
+    match /feedback/{id} {
+      allow read: if (signedIn() && resource.data.uid == me()) || isAdmin();
+      allow create: if signedIn() && request.resource.data.uid == me() && small();
+      allow delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHAYAN REAL ESTATE | شايان للتسويق العقاري</title>
+<meta name="description" content="شايان للتسويق العقاري: بيع وشراء وتأجير العقارات والأراضي وطلب خدمات الصيانة.">
+<meta name="theme-color" content="#2b1d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SHAYAN">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="SHAYAN REAL ESTATE | شايان للتسويق العقاري">
+<meta property="og:image" content="logo.jpg">
+<link rel="icon" href="logo-sm.jpg">
+<link rel="apple-touch-icon" href="apple-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#home">
+      <img src="logo-sm.jpg" alt="" width="46" height="46" style="border-radius:12px;display:block">
+      <span><b>SHAYAN REAL ESTATE<span class="beta">BETA</span></b><small data-i="sub">شايان للتسويق العقاري</small></span>
+    </a>
+    <button class="tbtn" id="langBtn">English</button>
+    <button class="tbtn" id="accBtn" data-i="login">دخول</button>
+  </div>
+</header>
+<nav class="tabs"><div class="wrap" id="tabs">
+  <a href="#home" data-v="home" data-i="t_home">الرئيسية</a>
+  <a href="#add" data-v="add" data-i="t_add">أضف إعلان</a>
+  <a href="#maint" data-v="maint" data-i="t_maint">الصيانة</a>
+  <a href="#account" data-v="account" data-i="t_acc">حسابي</a>
+  <a href="#feedback" data-v="feedback" data-i="t_fb">ملاحظاتك</a>
+  <a href="#about" data-v="about" data-i="t_about">عن التطبيق</a>
+  <a href="#admin" data-v="admin" data-i="t_admin" id="adminTab" hidden>لوحة الإدارة</a>
+</div></nav>
+
+<section class="hero" id="hero">
+  <div class="wrap">
+    <div>
+      <h1 data-i="h1">بيتك القادم يبدأ من هنا</h1>
+      <p data-i="h1p">بيع وشراء وتأجير المنازل والفلل والشقق والأراضي، وطلب خدمات الصيانة، في مكان واحد موثوق.</p>
+      <div class="cats" id="cats">
+        <button class="cat" data-c="sale"><b data-i="c_sale">للبيع</b><span data-i="c_sale_s">منازل وفلل وشقق</span></button>
+        <button class="cat" data-c="rent"><b data-i="c_rent">للإيجار</b><span data-i="c_rent_s">عقارات متاحة للتأجير</span></button>
+        <button class="cat" data-c="land"><b data-i="c_land">أراضي</b><span data-i="c_land_s">بيع وشراء الأراضي</span></button>
+        <button class="cat" data-go="maint"><b data-i="t_maint">الصيانة</b><span data-i="c_maint_s">سباكة وكهرباء وتكييف</span></button>
+      </div>
+    </div>
+    <img class="logo-big" src="logo.jpg" alt="SHAYAN REAL ESTATE – شايان للتسويق العقاري" width="512" height="512">
+  </div>
+</section>
+
+<main class="wrap">
+  <div id="sysNote"></div>
+
+  <section class="view" id="v-home">
+    <div class="search">
+      <label><span data-i="f_cat">القسم</span><select id="sCat"><option value="" data-i="all">الكل</option><option value="sale" data-i="c_sale">للبيع</option><option value="rent" data-i="c_rent">للإيجار</option><option value="land" data-i="c_land">أراضي</option></select></label>
+      <label><span data-i="f_type">نوع العقار</span><select id="sType"><option value="" data-i="all">الكل</option><option value="house" data-i="ty_house">منزل</option><option value="villa" data-i="ty_villa">فيلا</option><option value="apt" data-i="ty_apt">شقة</option><option value="land" data-i="ty_land">أرض</option></select></label>
+      <label><span data-i="f_city">المدينة</span><input id="sCity" list="cities" data-ip="any"></label>
+      <label><span data-i="f_min">أقل سعر</span><input id="sMin" type="number" inputmode="numeric" min="0"></label>
+      <label><span data-i="f_max">أعلى سعر</span><input id="sMax" type="number" inputmode="numeric" min="0"></label>
+      <label><span data-i="f_q">بحث</span><input id="sQ" type="search" data-ip="q_ph"></label>
+    </div>
+    <div class="sec-h"><h2 id="homeTitle" data-i="latest">أحدث العقارات</h2><span class="mute" id="homeCount"></span></div>
+    <div class="grid" id="homeGrid"></div>
+  </section>
+
+  <section class="view" id="v-add">
+    <div class="sec-h"><h2 data-i="t_add">أضف إعلان</h2></div>
+    <div id="addGate"></div>
+    <form class="panel form" id="addForm">
+      <label><span data-i="f_cat">القسم</span><select id="aCat" required><option value="sale" data-i="c_sale">للبيع</option><option value="rent" data-i="c_rent">للإيجار</option><option value="land" data-i="c_land">أراضي</option></select></label>
+      <label><span data-i="f_type">نوع العقار</span><select id="aType" required><option value="house" data-i="ty_house">منزل</option><option value="villa" data-i="ty_villa">فيلا</option><option value="apt" data-i="ty_apt">شقة</option><option value="land" data-i="ty_land">أرض</option></select></label>
+      <label class="full"><span data-i="f_title">عنوان الإعلان</span><input id="aTitle" required maxlength="90"></label>
+      <label><span data-i="f_price">السعر (ريال)</span><input id="aPrice" type="number" inputmode="numeric" min="0" required></label>
+      <label><span data-i="f_per">فترة الإيجار</span><select id="aPer"><option value="year" data-i="per_y">سنوي</option><option value="month" data-i="per_m">شهري</option></select></label>
+      <label><span data-i="f_area">المساحة (م²)</span><input id="aArea" type="number" inputmode="numeric" min="0" required></label>
+      <label><span data-i="f_city">المدينة</span><input id="aCity" list="cities" required></label>
+      <label><span data-i="f_dist">الحي</span><input id="aDist"></label>
+      <label><span data-i="f_rooms">عدد الغرف</span><input id="aRooms" type="number" inputmode="numeric" min="0"></label>
+      <label class="full"><span data-i="f_loc">رابط الموقع على الخريطة (اختياري)</span><input id="aLoc" type="url" placeholder="https://maps.google.com/..."></label>
+      <label class="full"><span data-i="f_desc">وصف العقار</span><textarea id="aDesc" required maxlength="3000"></textarea></label>
+      <label><span data-i="f_phone">رقم التواصل</span><input id="aPhone" type="tel" inputmode="tel" required></label>
+      <label><span data-i="f_wa">التواصل عبر واتساب</span><select id="aWa"><option value="1" data-i="yes">نعم</option><option value="0" data-i="no">لا</option></select></label>
+      <div class="full">
+        <label><span data-i="f_imgs">صور العقار أو المخطط (حتى 6 صور)</span><input id="aImgs" type="file" accept="image/*" multiple></label>
+        <div class="row" style="margin-top:6px"><label class="btn alt" style="display:inline-flex;align-items:center;color:var(--ink)"><span data-i="cam">التقاط صورة بالكاميرا</span><input id="aCam" type="file" accept="image/*" capture="environment" hidden></label></div>
+        <div class="thumbs" id="aThumbs"></div>
+      </div>
+      <div class="full row"><button class="btn" id="aSubmit" type="submit" data-i="send_review">إرسال للمراجعة</button><span class="mute" id="aProg"></span></div>
+      <p class="full mute" data-i="review_note">لن يُنشر الإعلان إلا بعد موافقة إدارة التطبيق.</p>
+    </form>
+  </section>
+
+  <section class="view" id="v-maint">
+    <div class="sec-h"><h2 data-i="maint_h">طلب خدمة صيانة</h2></div>
+    <div class="svc" id="svc"></div>
+    <div id="mGate"></div>
+    <form class="panel form" id="mForm">
+      <label><span data-i="f_service">الخدمة</span><select id="mSvc" required></select></label>
+      <label><span data-i="f_city">المدينة</span><input id="mCity" list="cities" required></label>
+      <label><span data-i="f_addr">الحي / العنوان</span><input id="mAddr" required></label>
+      <label><span data-i="f_when">الموعد المفضل</span><input id="mWhen" type="date"></label>
+      <label><span data-i="f_phone">رقم التواصل</span><input id="mPhone" type="tel" inputmode="tel" required></label>
+      <label class="full"><span data-i="f_loc">رابط الموقع على الخريطة (اختياري)</span><input id="mLoc" type="url" placeholder="https://maps.google.com/..."></label>
+      <label class="full"><span data-i="f_mdesc">وصف المشكلة</span><textarea id="mDesc" required maxlength="2000"></textarea></label>
+      <div class="full row"><button class="btn" type="submit" id="mSubmit" data-i="send_req">إرسال الطلب</button></div>
+    </form>
+    <div class="sec-h" style="margin-top:22px"><h3 data-i="my_req">طلباتي</h3></div>
+    <div class="list" id="myMaint"></div>
+  </section>
+
+  <section class="view" id="v-account">
+    <!-- signed out -->
+    <div class="auth" id="authBox">
+      <div class="authtabs"><button type="button" data-at="login" class="on" data-i="login">دخول</button><button type="button" data-at="register" data-i="register">حساب جديد</button></div>
+      <form class="panel form" id="loginForm">
+        <label class="full"><span data-i="f_email">البريد الإلكتروني</span><input id="lEmail" type="email" required autocomplete="email"></label>
+        <label class="full"><span data-i="f_pass">كلمة المرور</span><input id="lPass" type="password" required autocomplete="current-password"></label>
+        <p class="full err" id="lErr"></p>
+        <div class="full row"><button class="btn" type="submit" data-i="login">دخول</button><button type="button" class="linkbtn" id="forgotBtn" data-i="forgot">نسيت كلمة المرور؟</button></div>
+      </form>
+      <form class="panel form" id="regForm" hidden>
+        <label class="full"><span data-i="f_name">الاسم الكامل</span><input id="rName" required maxlength="60" autocomplete="name"></label>
+        <label class="full"><span data-i="f_email">البريد الإلكتروني</span><input id="rEmail" type="email" required autocomplete="email"></label>
+        <label><span data-i="f_phone">رقم الجوال</span><input id="rPhone" type="tel" inputmode="tel" required autocomplete="tel"></label>
+        <label><span data-i="f_city">المدينة</span><input id="rCity" list="cities"></label>
+        <label><span data-i="f_pass">كلمة المرور</span><input id="rPass" type="password" required minlength="6" autocomplete="new-password"></label>
+        <label><span data-i="f_pass2">تأكيد كلمة المرور</span><input id="rPass2" type="password" required minlength="6" autocomplete="new-password"></label>
+        <p class="full mute" style="font-size:14px;margin:0"><span data-i="agree">بإنشاء الحساب فإنك توافق على</span> <a href="privacy.html" data-i="privacy">سياسة الخصوصية وشروط الاستخدام</a></p>
+        <p class="full err" id="rErr"></p>
+        <div class="full row"><button class="btn" type="submit" data-i="create_acc">إنشاء الحساب</button></div>
+      </form>
+      <form class="panel form" id="resetForm" hidden>
+        <h3 class="full" data-i="reset_h">استعادة كلمة المرور</h3>
+        <p class="full mute" data-i="reset_p">اكتب بريدك وسنرسل لك رابطاً لتعيين كلمة مرور جديدة.</p>
+        <label class="full"><span data-i="f_email">البريد الإلكتروني</span><input id="xEmail" type="email" required autocomplete="email"></label>
+        <p class="full err" id="xErr"></p>
+        <div class="full row"><button class="btn" type="submit" data-i="send_link">إرسال الرابط</button><button type="button" class="linkbtn" id="backLogin" data-i="back_login">رجوع لتسجيل الدخول</button></div>
+      </form>
+    </div>
+    <!-- signed in -->
+    <div id="profBox" hidden>
+      <div class="sec-h"><h2 data-i="t_acc">حسابي</h2><button class="btn alt" id="logoutBtn" data-i="logout">تسجيل الخروج</button></div>
+      <div id="verifyNote"></div>
+      <form class="panel form" id="pForm">
+        <label><span data-i="f_name">الاسم الكامل</span><input id="pName" required maxlength="60" autocomplete="name"></label>
+        <label><span data-i="f_email">البريد الإلكتروني</span><input id="pEmail" type="email" disabled></label>
+        <label><span data-i="f_phone">رقم الجوال</span><input id="pPhone" type="tel" inputmode="tel" required autocomplete="tel"></label>
+        <label><span data-i="f_city">المدينة</span><input id="pCity" list="cities"></label>
+        <div class="full row"><button class="btn" type="submit" data-i="save">حفظ التعديلات</button></div>
+      </form>
+      <div class="sec-h" style="margin-top:22px"><h3 data-i="my_ads">إعلاناتي</h3></div>
+      <div class="grid" id="myAds"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-feedback">
+    <div class="sec-h"><h2 data-i="fb_h">ملاحظاتك واقتراحاتك</h2></div>
+    <p class="mute" data-i="fb_p">ساعدنا على تحسين التطبيق قبل الإطلاق الرسمي. تصل ملاحظاتك إلى إدارة التطبيق مباشرة.</p>
+    <div id="fGate"></div>
+    <form class="panel form" id="fForm">
+      <label><span data-i="f_kind">النوع</span><select id="fKind"><option value="idea" data-i="k_idea">اقتراح</option><option value="bug" data-i="k_bug">مشكلة أو خطأ</option><option value="complaint" data-i="k_complaint">شكوى</option></select></label>
+      <label class="full"><span data-i="f_msg">رسالتك</span><textarea id="fText" required maxlength="2000"></textarea></label>
+      <div class="full row"><button class="btn" type="submit" data-i="send">إرسال</button></div>
+    </form>
+    <div class="sec-h" style="margin-top:22px"><h3 data-i="my_fb">ما أرسلته</h3></div>
+    <div class="list" id="myFb"></div>
+  </section>
+
+  <section class="view" id="v-about">
+    <div class="panel">
+      <img src="logo.jpg" alt="" width="160" height="160" style="border-radius:22%;display:block;margin-bottom:12px">
+      <h2>SHAYAN REAL ESTATE</h2>
+      <p data-i="about_p">تطبيق عقاري متكامل لبيع وشراء وتأجير العقارات والأراضي وطلب خدمات الصيانة. جميع الإعلانات تخضع لمراجعة الإدارة قبل نشرها.</p>
+      <div class="dl"><div><small data-i="admin_lbl">مدير ومسؤول التطبيق</small><b data-i="admin_name">شايع القحطاني</b></div><div><small data-i="ver_lbl">الإصدار</small><b>Beta 0.2</b></div></div>
+      <p><a href="privacy.html" data-i="privacy">سياسة الخصوصية وشروط الاستخدام</a></p>
+    </div>
+  </section>
+
+  <section class="view" id="v-admin">
+    <div class="sec-h"><h2 data-i="t_admin">لوحة الإدارة</h2><span class="mute" data-i="admin_name">شايع القحطاني</span></div>
+    <div class="stats" id="aStats"></div>
+    <div class="subtabs" id="adTabs">
+      <button data-a="pending" class="on" data-i="ad_pending">بانتظار المراجعة</button>
+      <button data-a="ads" data-i="ad_all">كل الإعلانات</button>
+      <button data-a="users" data-i="ad_users">المستخدمون</button>
+      <button data-a="maint" data-i="ad_maint">طلبات الصيانة</button>
+      <button data-a="fb" data-i="ad_fb">البلاغات والملاحظات</button>
+    </div>
+    <div id="adBody"></div>
+  </section>
+</main>
+
+<footer><div class="wrap row" style="justify-content:space-between">
+  <span><b>SHAYAN REAL ESTATE</b> · <span data-i="sub">شايان للتسويق العقاري</span></span>
+  <span><span data-i="admin_lbl">مدير ومسؤول التطبيق</span>: <span data-i="admin_name">شايع القحطاني</span></span>
+</div></footer>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast" role="status"></div>
+<datalist id="cities"></datalist>
+<script type="module" src="app.js"></script>
+</body>
+</html>
