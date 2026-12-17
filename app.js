@@ -5,6 +5,8 @@ import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, delet
   connectFirestoreEmulator } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { firebaseConfig, ADMIN_EMAILS } from "./config.js";
 import { T as T0 } from "./i18n.js";
+import { SHOW_DEMO, DEMO } from "./demo.js";
+const DEMOS = new Map((SHOW_DEMO ? DEMO : []).map(l => [l.id, { uname: "شايان للتسويق العقاري", ...l }]));
 
 /* ---------- Firebase ---------- */
 const EMU = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("emu");
@@ -24,7 +26,8 @@ Object.assign(T.ar, {
   need_login: "سجّل الدخول أو أنشئ حساباً جديداً لاستخدام هذه الخدمة.", pass_mismatch: "كلمتا المرور غير متطابقتين.", welcome: "أهلاً بك! تم إنشاء حسابك.",
   e_email: "البريد الإلكتروني غير صحيح.", e_inuse: "هذا البريد مسجّل مسبقاً، سجّل الدخول بدلاً من ذلك.", e_weak: "كلمة المرور ضعيفة، استخدم 6 أحرف على الأقل.",
   e_cred: "البريد أو كلمة المرور غير صحيحة.", e_many: "محاولات كثيرة، حاول بعد قليل.", e_net: "تحقق من اتصال الإنترنت.",
-  verify: "لم يتم تأكيد بريدك بعد. افتح الرسالة التي أرسلناها لك واضغط رابط التأكيد.", resend: "إعادة إرسال رسالة التأكيد", resent: "أرسلنا رسالة التأكيد مرة أخرى.", hi: "مرحباً"
+  verify: "لم يتم تأكيد بريدك بعد. افتح الرسالة التي أرسلناها لك واضغط رابط التأكيد.", resend: "إعادة إرسال رسالة التأكيد", resent: "أرسلنا رسالة التأكيد مرة أخرى.", hi: "مرحباً",
+  demo_b: "مثال", demo_note: "هذا إعلان مثال لتوضيح شكل التطبيق فقط، وليس عقاراً حقيقياً معروضاً للبيع."
 });
 Object.assign(T.en, {
   login: "Sign in", register: "New account", f_pass: "Password", f_pass2: "Confirm password", forgot: "Forgot password?", logout: "Sign out",
@@ -33,7 +36,8 @@ Object.assign(T.en, {
   need_login: "Sign in or create a new account to use this service.", pass_mismatch: "Passwords do not match.", welcome: "Welcome! Your account was created.",
   e_email: "The email address is not valid.", e_inuse: "This email is already registered. Sign in instead.", e_weak: "Password is too weak, use at least 6 characters.",
   e_cred: "Wrong email or password.", e_many: "Too many attempts, try again shortly.", e_net: "Check your internet connection.",
-  verify: "Your email is not confirmed yet. Open the message we sent you and tap the confirmation link.", resend: "Resend confirmation email", resent: "Confirmation email sent again.", hi: "Hello"
+  verify: "Your email is not confirmed yet. Open the message we sent you and tap the confirmation link.", resend: "Resend confirmation email", resent: "Confirmation email sent again.", hi: "Hello",
+  demo_b: "Sample", demo_note: "This is a sample listing that shows how the app looks. It is not a real property for sale."
 });
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -48,7 +52,8 @@ const CITIES = { ar: ["الرياض", "جدة", "مكة المكرمة", "الم
 const S = { user: null, uid: null, admin: false, authReady: false, ready: false, profile: null,
   pub: new Map(), mine: new Map(), all: new Map(), myMaint: new Map(), allMaint: new Map(), myFb: new Map(), allFb: new Map(), users: new Map(),
   filters: { cat: "", type: "", city: "", min: "", max: "", q: "" }, adTab: "pending", pics: [], svc: "plumb", view: "home" };
-const listing = id => S.all.get(id) || S.mine.get(id) || S.pub.get(id);
+const listing = id => S.all.get(id) || S.mine.get(id) || S.pub.get(id) || DEMOS.get(id);
+const imgOk = u => typeof u === "string" && (u.startsWith("data:image/") || /^demo\/[\w-]+\.jpg$/.test(u));
 
 /* ---------- ui helpers ---------- */
 function applyLang() {
@@ -110,7 +115,7 @@ $("#cats").addEventListener("click", e => {
 const fIds = { sCat: "cat", sType: "type", sCity: "city", sMin: "min", sMax: "max", sQ: "q" };
 Object.keys(fIds).forEach(id => $("#" + id).addEventListener("input", e => { S.filters[fIds[id]] = e.target.value.trim(); renderHome(); }));
 function card(l, mine) {
-  return `<button class="card" data-open="${esc(l.id)}"><div class="ph">${typeof l.cover === "string" && l.cover.startsWith("data:image/") ? `<img src="${esc(l.cover)}" alt="" loading="lazy">` : `<svg width="54" height="54" viewBox="0 0 40 40"><path d="M8 21 20 10l12 11v11H8z" fill="none" stroke="currentColor" stroke-width="2"/></svg>`}<span class="badge">${esc(t("c_" + l.cat))}</span></div>
+  return `<button class="card" data-open="${esc(l.id)}"><div class="ph">${imgOk(l.cover) ? `<img src="${esc(l.cover)}" alt="" loading="lazy">` : `<svg width="54" height="54" viewBox="0 0 40 40"><path d="M8 21 20 10l12 11v11H8z" fill="none" stroke="currentColor" stroke-width="2"/></svg>`}<span class="badge">${esc(t("c_" + l.cat))}</span>${l.demo ? `<span class="badge demo">${esc(t("demo_b"))}</span>` : ""}</div>
   <div class="bd"><span class="price">${esc(priceTxt(l))}</span><span class="ti">${esc(l.title)}</span>
   <span class="meta">${esc(t("ty_" + l.type))} · ${esc(fmt(l.area))} ${esc(t("m2"))} · ${esc(l.city)}${l.dist ? " – " + esc(l.dist) : ""}</span>
   ${mine ? `<span>${pill(l.status || "pending")}</span>${l.status === "rejected" && l.note ? `<span class="meta">${esc(t("note_adm"))}: ${esc(l.note)}</span>` : ""}` : ""}</div></button>`;
@@ -118,10 +123,10 @@ function card(l, mine) {
 function renderHome() {
   const f = S.filters, g = $("#homeGrid");
   $("#cats").querySelectorAll(".cat[data-c]").forEach(b => b.classList.toggle("on", b.dataset.c === f.cat));
-  const pub = [...S.pub.values()], q = f.q.toLowerCase(), c = f.city.toLowerCase();
+  const pub = [...S.pub.values(), ...DEMOS.values()], q = f.q.toLowerCase(), c = f.city.toLowerCase();
   const res = pub.filter(l => (!f.cat || l.cat === f.cat) && (!f.type || l.type === f.type) && (!c || String(l.city).toLowerCase().includes(c))
     && (!f.min || +l.price >= +f.min) && (!f.max || +l.price <= +f.max) && (!q || (l.title + " " + (l.dist || "") + " " + (l.desc || "")).toLowerCase().includes(q)))
-    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    .sort((a, b) => (a.demo ? 1 : 0) - (b.demo ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0));
   $("#homeTitle").textContent = f.cat ? t("c_" + f.cat) : t("latest");
   $("#homeCount").textContent = res.length ? `${fmt(res.length)} ${t("listings_n")}` : "";
   g.innerHTML = res.length ? res.map(l => card(l)).join("") : `<div class="empty" style="grid-column:1/-1">${esc(S.ready ? (pub.length ? t("no_match") : t("no_ads")) : t("loading"))}</div>`;
@@ -147,17 +152,17 @@ async function openListing(id) {
     <div><small>${esc(t("posted_by"))}</small><b>${esc(l.uname || t("no_profile_name"))}</b></div><div><small>${esc(t("date"))}</small><b>${esc(fdate(l.createdAt))}</b></div>
    </div>
    <p class="desc">${esc(l.desc)}</p>
-   <div class="row">
+   ${l.demo ? `<div class="note">${esc(t("demo_note"))}</div>` : `<div class="row">
     <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="tel:${esc(tel)}">${esc(t("call"))}: <span dir="ltr" style="margin-inline-start:6px">${esc(l.phone)}</span></a>
     ${l.wa && wa ? `<a class="btn alt" style="display:inline-flex;align-items:center;text-decoration:none" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">${esc(t("wa"))}</a>` : ""}
     ${loc ? `<a class="btn alt" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(loc)}" target="_blank" rel="noopener">${esc(t("map"))}</a>` : ""}
-   </div>
-   <div class="row" style="margin-top:16px">
+   </div>`}
+   ${l.demo ? "" : `<div class="row" style="margin-top:16px">
     ${!mine ? `<button class="btn alt" id="dReport">${esc(t("report"))}</button>` : ""}
     ${mine || S.admin ? `<button class="btn red" id="dDel">${esc(t("del"))}</button>` : ""}
     ${S.admin && st !== "approved" ? `<button class="btn ok" id="dAppr">${esc(t("approve"))}</button>` : ""}
     ${S.admin && st !== "rejected" ? `<button class="btn alt" id="dRej">${esc(t("reject"))}</button>` : ""}
-   </div>
+   </div>`}
   </div>`;
   openModal();
   const gal = $("#gal"), dir = lang === "ar" ? -1 : 1;
@@ -167,6 +172,7 @@ async function openListing(id) {
   $("#dAppr")?.addEventListener("click", () => setStatus(l.id, "approved"));
   $("#dRej")?.addEventListener("click", () => rejectDlg(l.id));
   $("#dReport")?.addEventListener("click", () => S.uid ? reportDlg(l) : (closeModal(), location.hash = "account", toast(t("need_login"))));
+  if (l.demo) { l.imgs.forEach((u, i) => { const im = new Image(); im.alt = ""; im.src = u; gal.children[i]?.replaceChildren(im); }); return; }
   (l.imgs || []).forEach(async (iid, i) => {
     try {
       const s = await getDoc(doc(fs, "imgs", iid)); const d = s.exists() && s.data().data; const slot = gal.children[i];
