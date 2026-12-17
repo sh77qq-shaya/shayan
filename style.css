@@ -111,3 +111,8 @@ footer b{color:var(--gold)}
 .err{color:var(--red);font-size:14px;min-height:1em}
 [hidden]{display:none!important}
 .badge.demo{inset-inline-start:auto;inset-inline-end:10px;background:#2b1d14;color:var(--gold);border:1px solid var(--gold)}
+.owner{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.3;padding:0 2px;color:#f3e7d3}
+.owner small{font-size:10.5px;opacity:.8;white-space:nowrap}
+.owner b{font-size:13px;color:var(--gold);white-space:nowrap}
+@media(max-width:420px){.owner small{font-size:9px}.owner b{font-size:11.5px}.bar{gap:6px}}
+@media(max-width:380px){.owner small{display:none}.brand b{font-size:12.5px}.tbtn{padding:0 7px;font-size:13px}}
