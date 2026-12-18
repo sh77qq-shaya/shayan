@@ -4,7 +4,7 @@ import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWith
 import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where,
   connectFirestoreEmulator } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { firebaseConfig, ADMIN_EMAILS, EMAILJS } from "./config.js?v=2";
-import { T as T0 } from "./i18n.js?v=4";
+import { T as T0 } from "./i18n.js?v=5";
 import { SHOW_DEMO, DEMO } from "./demo.js?v=2";
 const DEMOS = new Map((SHOW_DEMO ? DEMO : []).map(l => [l.id, { uname: "شايان للتسويق العقاري", ...l }]));
 
@@ -82,6 +82,7 @@ function errMsg(e) {
   if (c.includes("too-many-requests")) return t("e_many");
   if (c.includes("network") || c === "unavailable") return t("e_net");
   if (c === "resource-exhausted") return t("full");
+  if (c === "permission-denied" && S.admin) return t("e_rules");
   console.error(e); return t("err");
 }
 function ask(html, actions) {
