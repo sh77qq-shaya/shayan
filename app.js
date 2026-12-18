@@ -4,7 +4,7 @@ import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWith
 import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where,
   connectFirestoreEmulator } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { firebaseConfig, ADMIN_EMAILS } from "./config.js";
-import { T as T0 } from "./i18n.js?v=2";
+import { T as T0 } from "./i18n.js?v=3";
 import { SHOW_DEMO, DEMO } from "./demo.js?v=2";
 const DEMOS = new Map((SHOW_DEMO ? DEMO : []).map(l => [l.id, { uname: "شايان للتسويق العقاري", ...l }]));
 
@@ -364,11 +364,14 @@ function fbItem(f, admin) {
   ${admin ? `<div><button class="btn alt" data-fbr="${esc(f.id)}">${esc(t(f.reply ? "fb_edit_reply" : "fb_do_reply"))}</button></div>` : ""}</div>`;
 }
 function replyDlg(f) {
-  ask(`<h3>${esc(t("fb_do_reply"))}</h3><p class="mute desc">${esc(f.text)}</p><label>${esc(t("fb_reply_lbl"))}<textarea id="fbReply" maxlength="1000">${esc(f.reply || "")}</textarea></label>`,
+  ask(`<h3>${esc(t("fb_do_reply"))}</h3><p class="mute desc">${esc(f.text)}</p><label>${esc(t("fb_reply_lbl"))}<textarea id="fbReply" maxlength="1000">${esc(f.reply || "")}</textarea></label>
+    <p class="mute">${esc(t("fb_quick"))}</p><div class="row" style="flex-wrap:wrap;gap:6px">${["fb_q_thanks", "fb_q_bug", "fb_q_complaint", "fb_q_report"].map(k => `<button type="button" class="btn alt" data-q="${k}">${esc(t(k + "_l"))}</button>`).join("")}</div>`,
     [{ label: t("send"), run: async sh => {
       const x = sh.querySelector("#fbReply").value.trim(); if (!x) return;
       try { await updateDoc(doc(fs, "feedback", f.id), { reply: x, repliedAt: Date.now() }); toast(t("saved")); } catch (e) { toast(errMsg(e)); }
     } }, { label: t("cancel"), cls: "alt" }]);
+  const sh = $("#sheet");
+  sh.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => { const ta = sh.querySelector("#fbReply"); ta.value = t(b.dataset.q); ta.focus(); }));
 }
 function renderMyFb() { const a = byNew(S.myFb); $("#myFb").innerHTML = a.length ? a.map(f => fbItem(f)).join("") : `<div class="empty">${esc(t("no_fb"))}</div>`; }
 
