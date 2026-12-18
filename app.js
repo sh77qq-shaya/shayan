@@ -4,7 +4,7 @@ import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWith
 import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where,
   connectFirestoreEmulator } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { firebaseConfig, ADMIN_EMAILS } from "./config.js";
-import { T as T0 } from "./i18n.js";
+import { T as T0 } from "./i18n.js?v=2";
 import { SHOW_DEMO, DEMO } from "./demo.js?v=2";
 const DEMOS = new Map((SHOW_DEMO ? DEMO : []).map(l => [l.id, { uname: "شايان للتسويق العقاري", ...l }]));
 
@@ -359,7 +359,16 @@ function fbItem(f, admin) {
   const l = f.ref && listing(f.ref);
   return `<div class="item"><div class="row"><b>${esc(t("k_" + f.kind))}</b><span class="meta">${esc(fdate(f.createdAt))}</span></div>
   <span class="desc">${esc(f.text)}</span>${admin ? `<span class="meta">${esc(f.uname || "")}${f.email ? " · " + esc(f.email) : ""}</span>` : ""}
-  ${l ? `<button class="btn alt" data-open="${esc(l.id)}">${esc(l.title)}</button>` : ""}</div>`;
+  ${l ? `<button class="btn alt" data-open="${esc(l.id)}">${esc(l.title)}</button>` : ""}
+  ${f.reply ? `<div class="reply"><b>${esc(t("fb_reply"))}</b><span class="desc">${esc(f.reply)}</span><span class="meta">${esc(fdate(f.repliedAt))}</span></div>` : ""}
+  ${admin ? `<div><button class="btn alt" data-fbr="${esc(f.id)}">${esc(t(f.reply ? "fb_edit_reply" : "fb_do_reply"))}</button></div>` : ""}</div>`;
+}
+function replyDlg(f) {
+  ask(`<h3>${esc(t("fb_do_reply"))}</h3><p class="mute desc">${esc(f.text)}</p><label>${esc(t("fb_reply_lbl"))}<textarea id="fbReply" maxlength="1000">${esc(f.reply || "")}</textarea></label>`,
+    [{ label: t("send"), run: async sh => {
+      const x = sh.querySelector("#fbReply").value.trim(); if (!x) return;
+      try { await updateDoc(doc(fs, "feedback", f.id), { reply: x, repliedAt: Date.now() }); toast(t("saved")); } catch (e) { toast(errMsg(e)); }
+    } }, { label: t("cancel"), cls: "alt" }]);
 }
 function renderMyFb() { const a = byNew(S.myFb); $("#myFb").innerHTML = a.length ? a.map(f => fbItem(f)).join("") : `<div class="empty">${esc(t("no_fb"))}</div>`; }
 
@@ -387,6 +396,8 @@ function renderAdmin() {
 $("#adBody").addEventListener("click", async e => {
   const b = e.target.closest("[data-ban]");
   if (b) { b.disabled = true; try { await updateDoc(doc(fs, "users", b.dataset.ban), { banned: b.dataset.b === "1" }); toast(t("saved")); } catch (err) { toast(errMsg(err)); } return; }
+  const r = e.target.closest("[data-fbr]");
+  if (r) { const f = S.allFb.get(r.dataset.fbr); if (f) replyDlg(f); return; }
   const m = e.target.closest("[data-ms]");
   if (m) { m.disabled = true; try { await updateDoc(doc(fs, "maint", m.dataset.ms), { status: m.dataset.st, updatedAt: Date.now() }); toast(t("saved")); } catch (err) { toast(errMsg(err)); } }
 });

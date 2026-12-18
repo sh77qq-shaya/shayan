@@ -53,7 +53,11 @@ service cloud.firestore {
     // الملاحظات والبلاغات والشكاوى
     match /feedback/{id} {
       allow read: if (signedIn() && resource.data.uid == me()) || isAdmin();
-      allow create: if signedIn() && request.resource.data.uid == me() && small();
+      allow create: if signedIn() && request.resource.data.uid == me()
+                    && !('reply' in request.resource.data) && small();
+      // المدير وحده يرد على الملاحظة، ولا يغيّر إلا الرد وتاريخه
+      allow update: if isAdmin()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'repliedAt']);
       allow delete: if isAdmin();
     }
   }
