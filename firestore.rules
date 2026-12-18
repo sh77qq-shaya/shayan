@@ -56,8 +56,11 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.uid == me()
                     && !('reply' in request.resource.data) && small();
       // المدير وحده يرد على الملاحظة، ولا يغيّر إلا الرد وتاريخه
-      allow update: if isAdmin()
-                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'repliedAt']);
+      // المدير يكتب الرد، وصاحب الملاحظة يعلّم الرد كمقروء فقط
+      allow update: if (isAdmin()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'repliedAt', 'replySeen', 'mailed']))
+                    || (signedIn() && resource.data.uid == me() && request.resource.data.replySeen == true
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replySeen']));
       allow delete: if isAdmin();
     }
   }

@@ -11,3 +11,7 @@ export const firebaseConfig = {
 
 // بريد مدير التطبيق (يجب أن يطابق البريد المكتوب في firestore.rules)
 export const ADMIN_EMAILS = ["sh77qq@gmail.com"];
+
+// إرسال رد الإدارة على الملاحظات بالإيميل عبر EmailJS (اتركها فارغة لإيقاف الإرسال)
+// Email the administrator's reply to feedback through EmailJS (leave empty to turn it off)
+export const EMAILJS = { serviceId: "", templateId: "", publicKey: "" };

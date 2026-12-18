@@ -3,8 +3,8 @@ import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWith
   sendPasswordResetEmail, sendEmailVerification, updateProfile, connectAuthEmulator } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where,
   connectFirestoreEmulator } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_EMAILS } from "./config.js";
-import { T as T0 } from "./i18n.js?v=3";
+import { firebaseConfig, ADMIN_EMAILS, EMAILJS } from "./config.js?v=2";
+import { T as T0 } from "./i18n.js?v=4";
 import { SHOW_DEMO, DEMO } from "./demo.js?v=2";
 const DEMOS = new Map((SHOW_DEMO ? DEMO : []).map(l => [l.id, { uname: "شايان للتسويق العقاري", ...l }]));
 
@@ -106,6 +106,7 @@ function route() {
   $$("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
   $("#hero").style.display = v === "home" ? "" : "none";
   S.view = v;
+  replyAlerts();
 }
 addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
 $("#accBtn").addEventListener("click", () => location.hash = "account");
@@ -357,18 +358,39 @@ async function addFb(kind, text, ref = "") {
 $("#fForm").addEventListener("submit", async e => { e.preventDefault(); const x = $("#fText").value.trim(); if (!x || gate()) return; if (await addFb($("#fKind").value, x)) $("#fForm").reset(); });
 function fbItem(f, admin) {
   const l = f.ref && listing(f.ref);
-  return `<div class="item"><div class="row"><b>${esc(t("k_" + f.kind))}</b><span class="meta">${esc(fdate(f.createdAt))}</span></div>
+  return `<div class="item${!admin && f.reply && !f.replySeen ? " fresh" : ""}"><div class="row"><b>${esc(t("k_" + f.kind))}</b><span class="meta">${esc(fdate(f.createdAt))}</span></div>
   <span class="desc">${esc(f.text)}</span>${admin ? `<span class="meta">${esc(f.uname || "")}${f.email ? " · " + esc(f.email) : ""}</span>` : ""}
   ${l ? `<button class="btn alt" data-open="${esc(l.id)}">${esc(l.title)}</button>` : ""}
   ${f.reply ? `<div class="reply"><b>${esc(t("fb_reply"))}</b><span class="desc">${esc(f.reply)}</span><span class="meta">${esc(fdate(f.repliedAt))}</span></div>` : ""}
-  ${admin ? `<div><button class="btn alt" data-fbr="${esc(f.id)}">${esc(t(f.reply ? "fb_edit_reply" : "fb_do_reply"))}</button></div>` : ""}</div>`;
+  ${admin && f.reply ? `<span class="meta">${esc(t(f.replySeen ? "fb_seen" : "fb_unseen"))}${f.mailed ? " · " + esc(t("fb_mailed_ok")) : ""}</span>` : ""}
+  ${admin ? `<div class="row" style="justify-content:flex-start;gap:6px"><button class="btn alt" data-fbr="${esc(f.id)}">${esc(t(f.reply ? "fb_edit_reply" : "fb_do_reply"))}</button>${f.reply && f.email ? `<a class="btn alt" href="mailto:${esc(f.email)}?subject=${encodeURIComponent(t("fb_mail_subj"))}&body=${encodeURIComponent(f.reply)}">${esc(t("fb_mail_btn"))}</a>` : ""}</div>` : ""}</div>`;
+}
+async function mailReply(f, reply) {
+  if (!f.email || !EMAILJS.serviceId || !EMAILJS.templateId || !EMAILJS.publicKey) return false;
+  try {
+    const r = await fetch("https://api.emailjs.com/api/v1.0/email/send", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ service_id: EMAILJS.serviceId, template_id: EMAILJS.templateId, user_id: EMAILJS.publicKey,
+        template_params: { to_email: f.email, to_name: f.uname || "", message: f.text, reply, kind: t("k_" + f.kind) } }) });
+    return r.ok;
+  } catch (e) { return false; }
+}
+/* the sender sees a dot on the tab and a message once; the reply counts as read when they open the page */
+const seenSent = new Set();
+function replyAlerts() {
+  const fresh = [...S.myFb.values()].filter(f => f.reply && !f.replySeen);
+  $$('#tabs a[data-v="feedback"]').forEach(a => a.classList.toggle("dot", fresh.length > 0));
+  if (fresh.length && !S.toldReply && S.view !== "feedback") { S.toldReply = true; toast(t("fb_new_reply")); }
+  if (S.view === "feedback") fresh.filter(f => !seenSent.has(f.id)).forEach(f => { seenSent.add(f.id); updateDoc(doc(fs, "feedback", f.id), { replySeen: true }).catch(() => seenSent.delete(f.id)); });
 }
 function replyDlg(f) {
   ask(`<h3>${esc(t("fb_do_reply"))}</h3><p class="mute desc">${esc(f.text)}</p><label>${esc(t("fb_reply_lbl"))}<textarea id="fbReply" maxlength="1000">${esc(f.reply || "")}</textarea></label>
     <p class="mute">${esc(t("fb_quick"))}</p><div class="row" style="flex-wrap:wrap;gap:6px">${["fb_q_thanks", "fb_q_bug", "fb_q_complaint", "fb_q_report"].map(k => `<button type="button" class="btn alt" data-q="${k}">${esc(t(k + "_l"))}</button>`).join("")}</div>`,
     [{ label: t("send"), run: async sh => {
       const x = sh.querySelector("#fbReply").value.trim(); if (!x) return;
-      try { await updateDoc(doc(fs, "feedback", f.id), { reply: x, repliedAt: Date.now() }); toast(t("saved")); } catch (e) { toast(errMsg(e)); }
+      try { await updateDoc(doc(fs, "feedback", f.id), { reply: x, repliedAt: Date.now(), replySeen: false, mailed: false }); } catch (e) { toast(errMsg(e)); return; }
+      const m = await mailReply(f, x);
+      if (m) updateDoc(doc(fs, "feedback", f.id), { mailed: true }).catch(() => {});
+      toast(t(m ? "fb_sent_mail" : f.email && EMAILJS.publicKey ? "fb_sent_nomail" : "saved"));
     } }, { label: t("cancel"), cls: "alt" }]);
   const sh = $("#sheet");
   sh.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => { const ta = sh.querySelector("#fbReply"); ta.value = t(b.dataset.q); ta.focus(); }));

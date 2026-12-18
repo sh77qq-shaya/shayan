@@ -97,6 +97,8 @@ button.card:hover{border-color:var(--gold)}
 .dl small{display:block;color:var(--mute)}
 .sheet .in{padding:16px 18px 22px}
 .desc{white-space:pre-wrap}
+#tabs a.dot::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#d33;margin-inline-start:6px;vertical-align:middle}
+.item.fresh{border-color:var(--gold)}
 .reply{border-inline-start:3px solid var(--line);padding-inline-start:10px;display:grid;gap:4px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;border:1px solid var(--gold);padding:12px 18px;border-radius:12px;z-index:60;display:none;max-width:92vw}
 footer{background:var(--deep);color:#d9c8af;padding:22px 0;font-size:14px}
